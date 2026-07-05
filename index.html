@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توثيق مشروع ENPI | المرجع الشامل</title>
+    <!-- Highlight.js for Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Theme (Objective & Clean) */
+            --bg-body: #f4f7f6;
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --border-light: #e2e8f0;
+            --primary-color: #3182ce;
+            --primary-hover: #2b6cb0;
+            --sidebar-active: #ebf8ff;
+            --sidebar-active-text: #2b6cb0;
+            --danger-color: #e53e3e;
+            --success-color: #38a169;
+            --code-bg: #1a202c;
+            --exp-bg: #f7fafc;
+            --exp-border: #cbd5e0;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Dark Theme Removed as requested */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid var(--border-light);
+            overflow-y: auto;
+            box-shadow: var(--shadow-sm);
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+        }
+
+        .sidebar-header svg {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-color);
+        }
+
+        .search-box {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-body);
+            color: var(--text-main);
+            outline: none;
+            font-size: 0.9rem;
+            transition: border 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .nav-items {
+            flex-grow: 1;
+            padding: 15px 0;
+            font-size: 0.95rem;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        .nav-item.active {
+            background-color: var(--sidebar-active);
+            color: var(--sidebar-active-text);
+            border-right: 3px solid var(--primary-color);
+        }
+
+        .tree-children {
+            padding-right: 15px;
+            display: none;
+        }
+
+        .tree-children.open {
+            display: block;
+        }
+
+        .folder-toggle {
+            cursor: pointer;
+            font-weight: 600;
+            padding: 12px 20px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .folder-toggle:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .topbar {
+            height: 65px;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .breadcrumb {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .breadcrumb span {
+            color: var(--text-main);
+        }
+
+        .theme-toggle {
+            cursor: pointer;
+            padding: 8px 16px;
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--text-muted);
+        }
+
+        .content-area {
+            padding: 40px;
+            overflow-y: auto;
+            flex-grow: 1;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Cards & Typography */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 15px;
+            margin-top: 10px;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+        }
+
+        strong {
+            color: var(--text-main);
+        }
+
+        ul,
+        ol {
+            margin-right: 25px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            color: var(--text-muted);
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Code Explanations */
+        .code-block-container {
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .code-header {
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-light);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .copy-btn {
+            background: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 5px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .code-row {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .code-line {
+            background: var(--code-bg);
+            padding: 20px;
+            overflow-x: auto;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-line pre {
+            margin: 0;
+            font-size: 0.9rem;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .exp-line {
+            background: var(--exp-bg);
+            padding: 15px 20px;
+            border-top: 1px solid var(--exp-border);
+            border-right: 3px solid var(--primary-color);
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-danger {
+            background: var(--danger-color);
+        }
+
+        .badge-success {
+            background: var(--success-color);
+        }
+
+        .badge-primary {
+            background: var(--primary-color);
+        }
+
+        .badge-outline {
+            background: transparent;
+            border: 1px solid var(--border-light);
+            color: var(--text-muted);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 3px;
+            background: transparent;
+            position: fixed;
+            top: 65px;
+            left: 0;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            height: 3px;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        /* Flow Diagram styling */
+        .diagram-container {
+            padding: 30px;
+            text-align: center;
+            overflow-x: auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .flow-box {
+            padding: 12px 24px;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: var(--bg-body);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .flow-arrow {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        /* Guide specific */
+        .guide-step {
+            background: var(--exp-bg);
+            border: 1px solid var(--exp-border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .guide-step h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .guide-cmd {
+            background: var(--code-bg);
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            display: block;
+            margin: 10px 0;
+            direction: ltr;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                </path>
+            </svg>
+            توثيق ENPI
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="بحث...">
+        </div>
+        <div class="nav-items" id="navItems">
+            <!-- Rendered via JS -->
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <div class="breadcrumb" id="breadcrumb">توثيق ENPI / <span>الصفحة الرئيسية</span></div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="content-area" id="contentArea" onscroll="updateProgress()">
+            <div class="container" id="mainContainer">
+                <!-- Content Rendered via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Structure ---
+        const projectData = {
+            home: {
+                title: "توثيق هندسة نظام ENPI",
+                desc: "مرجع تقني شامل يوضح البنية التحتية، الإجراءات الأمنية، وتدفق البيانات الخاص بمنصة رفع المستندات الآمنة.",
+                tech: ["Laravel Framework (Backend)", "React.js (Frontend)", "Vite Build Tool", "TailwindCSS", "ClamAV Scanner", "MySQL"],
+                stats: { files: "45+", folders: "15+" },
+                flow: [
+                    "HTTP Request", "Router (api.php)", "Security Validation", "FileUpload Controller", "Malware Scan", "Database Transaction", "SFTP Storage", "External Webhook"
+                ]
+            },
+            files: [
+                {
+                    id: "SecureFileRequest",
+                    name: "SecureFileRequest.php",
+                    path: "app/Http/Requests/SecureFileRequest.php",
+                    type: "Laravel FormRequest",
+                    purpose: "حارس البوابة الأول. يقوم بالتحقق من صحة البيانات والملفات القادمة من الواجهة الأمامية قبل السماح لها بالوصول إلى المتحكم.",
+                    relations: {
+                        dependsOn: ["FormRequest", "AntivirusScan"],
+                        usedBy: ["FileUploadController"]
+                    },
+                    security: [
+                        { feature: "Strict Validation", line: "17-20", purpose: "منع إدخال بيانات غير متوقعة أو ضارة.", impact: "يحمي قاعدة البيانات من التخريب (Data Integrity)." },
+                        { feature: "MIME Verification", line: "22-28", purpose: "استخدام mimes:pdf للتحقق من التوقيع الرقمي الحقيقي للملف.", impact: "يمنع رفع فيروسات تم تغيير امتدادها ظاهرياً." },
+                        { feature: "Payload Limit", line: "22-28", purpose: "تحديد الحد الأقصى بـ 5MB (max:5120).", impact: "يمنع هجمات الحرمان من الخدمة (DoS)." },
+                        { feature: "Custom Scanning", line: "22-28", purpose: "استدعاء AntivirusScan لكل ملف.", impact: "يمنع حقن السكربتات وبرمجيات الفدية." }
+                    ],
+                    codeLines: [
+                        { code: "namespace App\\Http\\Requests;\n\nuse Illuminate\\Foundation\\Http\\FormRequest;", exp: "تعريف مساحة الاسم للملف واستيراد كلاس FormRequest الأساسي من إطار عمل Laravel والذي يوفر ميزات التحقق المسبق المبنية على قواعد." },
+                        { code: "class SecureFileRequest extends FormRequest {\n    public function authorize(): bool\n    {\n        return true;\n    }", exp: "دالة authorize تحدد ما إذا كان المستخدم مصرحاً له بتنفيذ هذا الطلب. تم إرجاع true للتبسيط حيث يعتمد النظام حالياً على توكن الجلسة." },
+                        { code: "    public function rules(): array\n    {   \n        $rules = [\n            'idproject' => ['required', 'string'],\n            'token' => ['nullable', 'string'],\n            'type' => ['required', 'in:VSP,LPL'],\n            'family_status' => ['required', 'in:single,married,divorced,widow'],", exp: "تحديد القواعد الأساسية: رقم المشروع مطلوب كنص، ونوع المشروع إجباري ويجب أن يكون إما VSP أو LPL فقط (لمنع حقن بيانات غير صالحة). الحالة العائلية يجب أن تطابق القيم المسموحة لتحديد مسار الرفع." },
+                        { code: "            'fiche1' => ['required', 'file', 'mimes:pdf', 'max:5120', new \\App\\Rules\\AntivirusScan()],\n            'fiche2' => ['required', 'file', 'mimes:pdf', 'max:5120', new \\App\\Rules\\AntivirusScan()],\n        ];", exp: "الملف 1 والملف 2 إجباريان. القاعدة 'file' تضمن وجود ملف. 'mimes:pdf' تفحص البصمة الرقمية للملف. 'max:5120' تحدد حجمه بـ 5 ميجا. وأخيراً استدعاء قاعدة 'AntivirusScan' المخصصة." },
+                        { code: "        if (in_array($this->input('family_status'), ['married', 'widow'])) {\n            $rules['fiche3'] = ['required', 'file', 'mimes:pdf', 'max:5120', new \\App\\Rules\\AntivirusScan()];\n            $rules['fiche4'] = ['required', 'file', 'mimes:pdf', 'max:5120', new \\App\\Rules\\AntivirusScan()];", exp: "تطبيق منطق العمل: إذا كان المستخدم متزوجاً أو أرملة، يتطلب النظام المستندات 3 و 4." },
+                        { code: "        } else {\n            $rules['fiche3'] = ['prohibited'];\n            $rules['fiche4'] = ['prohibited'];\n        }\n        return $rules;\n    }", exp: "الحماية من البيانات الزائدة: إذا كان المستخدم أعزب أو مطلق، يُمنع تماماً (prohibited) إرسال الملف 3 و 4 لحماية التخزين من الملفات الوهمية." }
+                    ]
+                },
+                {
+                    id: "AntivirusScan",
+                    name: "AntivirusScan.php",
+                    path: "app/Rules/AntivirusScan.php",
+                    type: "Custom Validation Rule",
+                    purpose: "آلية فحص أمني مزدوجة لمنع رفع الفيروسات أو مستندات PDF التي تحتوي على أكواد ضارة مدمجة.",
+                    relations: {
+                        dependsOn: ["Illuminate\\Contracts\\Validation\\ValidationRule", "ClamAV (OS Level)"],
+                        usedBy: ["SecureFileRequest"]
+                    },
+                    security: [
+                        { feature: "Daemon Scan", line: "22-31", purpose: "تنفيذ فحص خارجي للملف باستخدام ClamAV.", impact: "يمنع التهديدات المعروفة (Trojans, Viruses)." },
+                        { feature: "Heuristic PDF Analysis", line: "38-55", purpose: "قراءة النص الخام للـ PDF والبحث عن مفردات خطيرة (/JavaScript, /Launch).", impact: "حماية استباقية (Zero-day) ضد الثغرات المدمجة التي قد تتخطى مضادات الفيروسات." }
+                    ],
+                    codeLines: [
+                        { code: "class AntivirusScan implements ValidationRule\n{\n    public function validate(string $attribute, mixed $value, Closure $fail): void\n    {", exp: "تعريف القاعدة المخصصة. تستقبل اسم الحقل (attribute)، والملف المرفوع (value)، ودالة الرفض (fail)." },
+                        { code: "        $filePath = $value->getRealPath();\n        $clamscanPath = exec('which clamscan');", exp: "استخراج المسار الفعلي للملف المؤقت. ثم البحث في نظام التشغيل عن مسار برنامج 'clamscan' برمجياً." },
+                        { code: "        if (!empty($clamscanPath)) {\n            $command = escapeshellcmd($clamscanPath) . ' --stdout --no-summary ' . escapeshellarg($filePath);\n            exec($command, $output, $returnCode);", exp: "في حال توافر ClamAV، يتم بناء أمر الفحص. استخدام escapeshellcmd و escapeshellarg يمنع ثغرات Command Injection." },
+                        { code: "            if ($returnCode !== 0) {\n                Log::alert(\"Malware detected\", ['file' => $value->getClientOriginalName()]);\n                $fail(\"الملف يحتوي على فيروسات أو برمجيات خبيثة وتم رفضه.\");\n                return;\n            }\n        }", exp: "الرمز 0 يعني أن الملف نظيف. أي رمز آخر يشير لاكتشاف تهديد، فيتم تسجيل التنبيه ورفض الطلب." },
+                        { code: "        if ($value->getClientOriginalExtension() === 'pdf' || $value->getMimeType() === 'application/pdf') {\n            $content = file_get_contents($filePath);\n            $suspiciousKeywords = ['/JavaScript', '/JS', '/Launch', '/EmbeddedFiles', '/SubmitForm'];", exp: "الطبقة الثانية: التحليل الهيكلي. يتم قراءة محتوى الـ PDF للبحث عن مصفوفة من الأوامر الخطيرة التي قد تُنفذ عند الفتح." },
+                        { code: "            foreach ($suspiciousKeywords as $keyword) {\n                if (stripos($content, $keyword) !== false) {\n                    Log::alert(\"Suspicious PDF content detected\");\n                    $fail(\"الملف يحتوي على عناصر غير آمنة وتم رفضه.\");\n                    return;\n                }\n            }\n        }\n    }\n}", exp: "إذا تطابقت أي كلمة مفتاحية مع محتوى الملف، يُسجل تنبيه أمني ويُرفض الملف فوراً لحماية أجهزة الإدارة من الاختراق." }
+                    ]
+                },
+                {
+                    id: "FileUploadController",
+                    name: "FileUploadController.php",
+                    path: "app/Http/Controllers/FileUploadController.php",
+                    type: "Laravel Controller",
+                    purpose: "عقل عملية الرفع. يتولى التخزين الفعلي للملفات، تسجيلها في قواعد البيانات، والاتصال بالأنظمة الخارجية لإشعارها بالنجاح.",
+                    relations: {
+                        dependsOn: ["SecureFileRequest", "Submission", "File", "ApiSetting"],
+                        usedBy: ["api.php (Routes)"]
+                    },
+                    security: [
+                        { feature: "Path Sanitization", line: "93", purpose: "تجريد المسارات باستخدام basename($upload->getClientOriginalName())", impact: "يمنع هجمات Path Traversal." },
+                        { feature: "Dynamic Renaming", line: "73-80", purpose: "إعادة تسمية الملفات برمجياً بدلاً من الاعتماد على المستخدم.", impact: "يمنع تضارب الملفات ويمنع حقن مسارات برمجية خبيثة." }
+                    ],
+                    codeLines: [
+                        { code: "    public function store(SecureFileRequest $request): JsonResponse\n    {\n        try {\n            set_time_limit(120);", exp: "نوع المُدخل SecureFileRequest يضمن أن المتحكم لن ينفذ أي كود ما لم تجتز الملفات الفحص. يتم تمديد وقت التنفيذ إلى 120 ثانية لدعم رفع الملفات الكبيرة والاتصال بالخدمات الخارجية." },
+                        { code: "            $submission = Submission::create([\n                'idproject' => $request->input('idproject') ?: '0',\n                'type' => $request->input('type') ?: 'LPL',\n                'family_status' => $request->input('family_status') ?: 'single',\n                'token' => $request->input('token') ?: \\Illuminate\\Support\\Str::random(10),\n            ]);", exp: "إنشاء كيان 'الطلب' (Submission) في قاعدة البيانات كمظلة لربط الملفات المرفوعة به مستقبلاً." },
+                        { code: "            $settings = \\App\\Models\\ApiSetting::all()->pluck('value', 'key_name');\n            // ... استخراج إعدادات التخزين ...\n            foreach ($ficheFields as $field) {\n                if ($request->hasFile($field)) {\n                    $upload = $request->file($field);", exp: "جلب إعدادات التخزين الديناميكية من القاعدة، والبدء بمعالجة كل حقل ملف (fiche1, fiche2...) تم استلامه." },
+                        { code: "                        $filename = $storageConfig['namingConvention'];\n                        // ... بناء الاسم الديناميكي ...\n                        $storedPath = $upload->storeAs($finalPath, $filename, 'public');", exp: "الخطوة الأهم أمنياً: تجاهل اسم الملف الأصلي تماماً، وبناء اسم آمن ديناميكياً (مثل 1-fiche1.pdf)، ثم نقل الملف إلى مساره النهائي." },
+                        { code: "                        $fileRecord = \\App\\Models\\File::create([\n                            'submission_id' => $submission->id,\n                            'category' => $field,\n                            'original_name' => basename($upload->getClientOriginalName()),\n                            'secure_filename' => $filename,\n                            'path' => $storedPath,\n                        ]);", exp: "توثيق بيانات الملف في جدول 'files'. استخدام `basename()` للملف الأصلي يحمي النظام من تخزين مسارات وهمية (../../) قد تستغل لاحقاً." },
+                        { code: "            if ($statusApi && !empty($statusApi['url'])) {\n                $response = \\Illuminate\\Support\\Facades\\Http::asForm()->post($statusApi['url'], $payload);\n            }\n            return response()->json(['status' => 'success'], 202);", exp: "إعلام النظام المركزي بنجاح الرفع عبر Webhook صامت، ثم إرسال حالة النجاح (202 Accepted) لواجهة React لإشعار المكتتب." }
+                    ]
+                },
+                {
+                    id: "LoginForm",
+                    name: "LoginForm.jsx",
+                    path: "enpi-frontend/src/components/LoginForm.jsx",
+                    type: "React Component (Frontend)",
+                    purpose: "واجهة تسجيل الدخول. مسؤولة عن جمع بيانات المكتتب (الرقم وكلمة المرور)، التحقق البشري (Captcha)، وإرسالها لخادم المصادقة الخارجي.",
+                    relations: {
+                        dependsOn: ["React", "axios", "SweetAlert2"],
+                        usedBy: ["App.jsx"]
+                    },
+                    security: [
+                        { feature: "Captcha", line: "30-45", purpose: "توليد كود عشوائي للتحقق البشري.", impact: "يمنع الروبوتات من إرسال طلبات وهمية (Bot Protection)." },
+                        { feature: "Rate Limiting UI", line: "120-135", purpose: "تجميد زر الدخول عند الخطأ المتكرر (429).", impact: "يحبط هجمات التخمين (Brute Force)." },
+                        { feature: "Session Storage", line: "150", purpose: "حفظ التوكن في sessionStorage بدلاً من localStorage.", impact: "ضمان مسح الجلسة بمجرد إغلاق المتصفح لحماية الحساب." }
+                    ],
+                    codeLines: [
+                        { code: "import React, { useState, useEffect } from 'react';\nimport Swal from 'sweetalert2';", exp: "استيراد مكتبة React وخطافات الحالة (Hooks)، بالإضافة لمكتبة SweetAlert2 لعرض رسائل تنبيه للمستخدم." },
+                        { code: "export default function LoginForm({ onLoginSuccess }) {\n  const [captchaCode, setCaptchaCode] = useState('');\n  const [retryAfter, setRetryAfter] = useState(0);", exp: "تعريف مكون LoginForm. يتم استخدام useState لإنشاء متغيرات تفاعلية: واحد لتخزين رمز الكابتشا العشوائي، وآخر لتخزين وقت الانتظار." },
+                        { code: "  const generateCaptcha = () => {\n    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';\n    // ... توليد كود عشوائي ...\n    setCaptchaCode(code);\n  };", exp: "دالة توليد الكابتشا. تستخدم أحرف وأرقام مختارة (تستبعد الأحرف المتشابهة مثل O و 0) لإنشاء رمز من 6 خانات." },
+                        { code: "  const handleSubmit = async (e) => {\n    e.preventDefault();\n    if (captchaInput.toUpperCase() !== captchaCode) {\n      Swal.fire({ icon: 'error', text: 'رمز التحقق غير صحيح' });\n      return;\n    }", exp: "عندما يضغط المستخدم 'دخول'، يتم التحقق أولاً من الكابتشا. إذا كانت خاطئة، يتم إيقاف العملية فوراً." },
+                        { code: "    try {\n      const response = await fetch('https://api.example.com/Login.php', { ... });", exp: "إرسال بيانات الدخول إلى الخادم الخارجي للتحقق من هوية المكتتب." },
+                        { code: "    } catch (err) {\n      if (err.status === 429) {\n        setRetryAfter(300);\n      }\n    }", exp: "إذا استلمنا خطأ 429 (كثرة الطلبات)، يتم تعيين وقت الانتظار إلى 300 ثانية (5 دقائق) لتجميد الواجهة ومنع هجمات التخمين." },
+                        { code: "  // ... JSX Render ...\n  <button disabled={isLoading || retryAfter > 0}>دخول</button>", exp: "يتم تعطيل الزر برمجياً طالما أن جاري التحميل، أو طالما أن وقت الحظر لم ينتهِ." }
+                    ]
+                },
+                {
+                    id: "DashboardLayout",
+                    name: "DashboardLayout.jsx",
+                    path: "enpi-frontend/src/components/DashboardLayout.jsx",
+                    type: "React Component (Frontend)",
+                    purpose: "الواجهة الرئيسية (لوحة التحكم) للمكتتب بعد تسجيل الدخول. تعرض حالة الملفات، وتوفر نموذج الرفع الديناميكي.",
+                    relations: {
+                        dependsOn: ["UploadProgress", "AlertMessage"],
+                        usedBy: ["App.jsx"]
+                    },
+                    security: [
+                        { feature: "Client-side Validation", line: "85", purpose: "التحقق من حجم الملف وصيغته قبل الإرسال.", impact: "يخفف الضغط عن الخادم (Bandwidth saving)." },
+                        { feature: "Dynamic Rendering", line: "150-180", purpose: "إظهار حقول محددة بناءً على الحالة العائلية.", impact: "يمنع تلاعب المستخدم بالحقول المخفية." }
+                    ],
+                    codeLines: [
+                        { code: "export default function DashboardLayout({ user, onLogout }) {\n  const [files, setFiles] = useState({});\n  const [uploadProgress, setUploadProgress] = useState(0);", exp: "يستقبل المكون بيانات المستخدم (user) من الجلسة. ويقوم بإعداد متغيرات لحفظ الملفات المختارة ونسبة تقدم الرفع." },
+                        { code: "  const handleFileSelect = (id, file) => {\n    const MAX_SIZE = 5 * 1024 * 1024;\n    if (file.size > MAX_SIZE) {\n      Swal.fire({ text: 'ملف كبير جداً' });\n      return;\n    }\n    setFiles(prev => ({ ...prev, [id]: file }));\n  };", exp: "تفحص الدالة حجم الملف (يجب أن يكون أقل من 5 ميجابايت). إذا كان أكبر، ترفضه الواجهة قبل أن يستهلك الإنترنت." },
+                        { code: "  const handleUpload = async () => {\n    const formData = new FormData();\n    formData.append('idproject', user.idproject);\n    Object.keys(files).forEach(key => formData.append(key, files[key]));", exp: "تجميع الملفات في كائن FormData ليتم إرسالها كبيانات ثنائية (Multipart) إلى خادم Laravel." },
+                        { code: "    axios.post('/api/upload', formData, {\n      onUploadProgress: (progressEvent) => {\n        const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);\n        setUploadProgress(percentCompleted);\n      }\n    });", exp: "إرسال الملفات عبر مكتبة axios وتتبع حالة الرفع (Progress Bar) لإظهار تقدم الشريط للمستخدم في الوقت الفعلي." }
+                    ]
+                }
+            ]
+        };
+
+        // --- Render Logic ---
+        const navItems = document.getElementById('navItems');
+        const mainContainer = document.getElementById('mainContainer');
+        const searchInput = document.getElementById('searchInput');
+        const breadcrumb = document.getElementById('breadcrumb');
+
+        function renderHome() {
+            breadcrumb.innerHTML = "توثيق ENPI / <span>نظرة عامة</span>";
+            let flowHtml = projectData.home.flow.map(step => `<div class="flow-box">${step}</div>`).join('<div class="flow-arrow">→</div>');
+
+            mainContainer.innerHTML = `
+        <div class="card">
+            <div class="card-header">
+                <h1>${projectData.home.title}</h1>
+                <p>${projectData.home.desc}</p>
+            </div>
+            
+            <h3>مجموعة التقنيات (Tech Stack)</h3>
+            <div style="margin-bottom: 25px;">
+                ${projectData.home.tech.map(t => `<span class="badge badge-outline" style="margin: 3px; font-size: 0.85rem;">${t}</span>`).join('')}
+            </div>
+
+            <div style="display: flex; gap: 20px; margin-bottom: 30px;">
+                <div style="padding: 20px; background: var(--bg-sidebar); border: 1px solid var(--border-light); border-radius: 8px; flex: 1; text-align: center;">
+                    <h2 style="font-size: 2rem; color: var(--primary-color); margin: 0;">${projectData.home.stats.files}</h2>
+                    <div style="color: var(--text-muted); font-weight: 500;">ملف إجمالي</div>
+                </div>
+                <div style="padding: 20px; background: var(--bg-sidebar); border: 1px solid var(--border-light); border-radius: 8px; flex: 1; text-align: center;">
+                    <h2 style="font-size: 2rem; color: var(--primary-color); margin: 0;">${projectData.home.stats.folders}</h2>
+                    <div style="color: var(--text-muted); font-weight: 500;">مجلد ومسار</div>
+                </div>
+            </div>
+
+            <h3>دورة حياة الطلب (Architecture Flow)</h3>
+            <div class="diagram-container">
+                ${flowHtml}
+            </div>
+        </div>
+    `;
+        }
+
+        function renderGuide() {
+            breadcrumb.innerHTML = "توثيق ENPI / <span>دليل تشغيل المشروع </span>";
+
+            mainContainer.innerHTML = `
+        <div class="card">
+            <div class="card-header">
+                <h1>🎓 دليل تشغيل وفهم المشروع </h1>
+                <p>مرحباً بك! هذا الدليل مصمم لتبسيط مفاهيم Laravel وكيفية تشغيل الواجهتين الأمامية والخلفية على جهازك المحلي من الصفر.</p>
+            </div>
+
+            <div class="guide-step">
+                <h3>1. كيف تعمل هيكلية Laravel؟ (تشبيه المطعم)</h3>
+                <p>لتسهيل الأمر، تخيل أن الخادم الخاص بك هو مطعم متكامل:</p>
+                <ul>
+                    <li><strong><code>routes/api.php</code> (النادل):</strong> هو من يستقبل الطلبات (الروابط) ويحدد لأي طباخ سيتم توجيه الطلب.</li>
+                    <li><strong><code>Controllers/</code> (الطباخ):</strong> يحتوي على ملفات مثل <code>FileUploadController.php</code> التي تنفذ المنطق وتصنع الوجبة (حفظ الملفات).</li>
+                    <li><strong><code>Requests/</code> (مفتش الصحة):</strong> يقوم بتفتيش الطلبات والملفات قبل دخولها المطبخ لضمان سلامتها.</li>
+                    <li><strong><code>Models/</code> (مدير المخزن):</strong> حلقة الوصل الوحيدة للتعامل مع الجداول في قاعدة بيانات MySQL.</li>
+                </ul>
+            </div>
+
+            <div class="guide-step">
+                <h3>2. تشغيل الواجهة الخلفية (Backend - Laravel)</h3>
+                <p>افتح نافذة الأوامر (Terminal) في مجلد المشروع الرئيسي وقم بتنفيذ الخطوات التالية بالترتيب:</p>
+                <code class="guide-cmd">composer install</code>
+                <p style="font-size: 0.85rem">تثبيت جميع الاعتماديات والمكتبات الخاصة بـ PHP.</p>
+                
+                <code class="guide-cmd">cp .env.example .env</code>
+                <p style="font-size: 0.85rem">نسخ ملف الإعدادات. افتحه وقم بتعديل بيانات <code>DB_DATABASE</code> وغيرها لتتصل بقاعدة البيانات المحلية لديك.</p>
+                
+                <code class="guide-cmd">php artisan key:generate<br>php artisan migrate</code>
+                <p style="font-size: 0.85rem">توليد مفتاح حماية وبناء جداول قاعدة البيانات تلقائياً.</p>
+                
+                <code class="guide-cmd">php artisan serve</code>
+                <p style="font-size: 0.85rem">تشغيل الخادم المحلي على الرابط http://127.0.0.1:8000</p>
+            </div>
+
+            <div class="guide-step">
+                <h3>3. تشغيل الواجهة الأمامية (Frontend - React)</h3>
+                <p>افتح نافذة أوامر جديدة (Terminal) وانتقل إلى مجلد الواجهة:</p>
+                <code class="guide-cmd">cd enpi-frontend</code>
+                
+                <code class="guide-cmd">npm install</code>
+                <p style="font-size: 0.85rem">تثبيت الحزم الخاصة بـ React.</p>
+                
+                <code class="guide-cmd">npm run dev</code>
+                <p style="font-size: 0.85rem">تشغيل الواجهة الأمامية. سيظهر لك رابط (مثل http://localhost:5173) لفتح التطبيق في المتصفح.</p>
+            </div>
+            <p style="text-align: center; margin-top: 30px; font-weight: bold; color: var(--success-color);">
+                🎉 مبروك! المشروع الآن يعمل بالكامل والواجهتان متصلتان محلياً.
+            </p>
+        </div>
+    `;
+        }
+
+        function renderDeployGuide() {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('nav-deploy').classList.add('active');
+            breadcrumb.innerHTML = "توثيق ENPI / <span>استخراج ورفع المشروع (Deployment)</span>";
+            
+            mainContainer.innerHTML = `
+        <div class="card">
+            <div class="card-header">
+                <h1>🚀 استخراج المشروع ورفعه لخادم الإنتاج</h1>
+                <p>لنقل المشروع من جهازك إلى الإنترنت (مثل cPanel أو خادم VPS مباشر).</p>
+            </div>
+
+            <div class="guide-step">
+                <h3>1. استخراج الواجهة الأمامية (React)</h3>
+                <p>بينما أنت في المجلد الرئيسي للواجهة، افتح نافذة الأوامر ونفذ:</p>
+                <code class="guide-cmd">cd enpi-frontend && npm run build</code>
+                <p style="font-size: 0.85rem">يقوم هذا الأمر بإنشاء مجلد يسمى <code>dist</code>. هذا المجلد هو الناتج النهائي ولا تحتاج لرفع كامل مجلد React بل هذا المجلد فقط.</p>
+            </div>
+
+            <div class="guide-step">
+                <h3>2. رفع الملفات للخادم</h3>
+                <ul>
+                    <li><strong>ملفات React (الواجهة):</strong> ارفع جميع محتويات مجلد <code>dist</code> إلى المجلد العام في خادمك (مثلاً داخل <code>public_html</code> أو المسار الجذري للموقع).</li>
+                    <li><strong>ملفات Laravel (النواة):</strong> ارفع جميع ملفات مشروع Laravel إلى الخادم (يُفضل في مجلد محمي خارج <code>public_html</code>)، ثم تأكد من أن الرابط الأساسي للـ API يشير إلى مجلد <code>public</code> داخل Laravel. واستثنِ مجلد <code>node_modules</code>.</li>
+                </ul>
+            </div>
+
+            <div class="guide-step">
+                <h3>3. إعداد قاعدة البيانات وخادم الإنتاج</h3>
+                <ul>
+                    <li>قم بتصدير قاعدة البيانات من جهازك (ملف SQL) واستيرادها في قاعدة البيانات الجديدة على خادم الإنتاج.</li>
+                    <li>افتح ملف <code>.env</code> لـ Laravel على الخادم وقم بتعديل المتغيرات التالية:
+                        <br><br><code style="background: var(--bg-sidebar); padding: 5px;">APP_ENV=production</code>
+                        <br><code style="background: var(--bg-sidebar); padding: 5px;">APP_DEBUG=false</code>
+                        <br><code style="background: var(--bg-sidebar); padding: 5px;">DB_DATABASE=اسم_قاعدة_البيانات_الجديدة</code>
+                    </li>
+                    <li>تأكد من إعطاء الصلاحيات الكافية (مثل 775) لمجلدات <code>storage</code> و <code>bootstrap/cache</code> ليتمكن الخادم من حفظ الملفات المرفوعة.</li>
+                </ul>
+            </div>
+            
+            <p style="text-align: center; margin-top: 30px; font-weight: bold; color: var(--success-color);">
+                ✅ النظام الآن جاهز لاستقبال الطلبات على الإنترنت!
+            </p>
+        </div>
+    `;
+        }
+
+        function renderProjectTree() {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('nav-tree').classList.add('active');
+            breadcrumb.innerHTML = "توثيق ENPI / <span>شجرة المشروع (Project Tree)</span>";
+            
+            mainContainer.innerHTML = `
+        <div class="card">
+            <div class="card-header">
+                <h1>🌳 شجرة المشروع ومسؤولية الملفات</h1>
+                <p>المخطط التفصيلي لمجلدات النظام وأين تجد كل شيء.</p>
+            </div>
+            
+            <div style="background: var(--bg-sidebar); padding: 30px; border-radius: 8px; border: 1px solid var(--border-light); font-family: monospace; font-size: 0.95rem; line-height: 1.8;" dir="ltr">
+<div style="color: var(--primary-color); font-weight: bold; font-size: 1.1rem; margin-bottom: 10px;">📁 enpi-project/</div>
+<div style="margin-left: 20px;">
+    <div style="color: #d97706; font-weight: bold; margin-top: 10px;">📁 app/ <span style="color: var(--text-muted); font-weight: normal; margin-left: 10px;">// المركز الرئيسي لأكواد الـ Backend (Laravel)</span></div>
+    <div style="margin-left: 20px;">
+        <div style="color: #2563eb; font-weight: bold;">📁 Http/</div>
+        <div style="margin-left: 20px;">
+            <div style="color: #4b5563;">📁 Controllers/ <span style="color: var(--text-muted); margin-left: 10px;">// عقل النظام. يحتوي على:</span></div>
+            <div style="margin-left: 20px;">📄 <strong>FileUploadController.php</strong> <span style="color: var(--text-muted);">-> معالجة الطلبات، تغيير أسماء الملفات، والتخزين الفعلي.</span></div>
+            <div style="color: #4b5563; margin-top: 5px;">📁 Requests/ <span style="color: var(--text-muted); margin-left: 10px;">// مفتش الصحة الأمني:</span></div>
+            <div style="margin-left: 20px;">📄 <strong>SecureFileRequest.php</strong> <span style="color: var(--text-muted);">-> حارس البوابة؛ يفحص الامتدادات والحجم والمحتوى قبل الدخول للمتحكم.</span></div>
+        </div>
+        <div style="color: #2563eb; font-weight: bold; margin-top: 5px;">📁 Models/ <span style="color: var(--text-muted); font-weight: normal; margin-left: 10px;">// مدراء جداول قاعدة البيانات:</span></div>
+        <div style="margin-left: 20px;">
+            <div>📄 <strong>Submission.php</strong> <span style="color: var(--text-muted);">-> التعامل مع طلبات التسجيل وجدول المكتتبين.</span></div>
+            <div>📄 <strong>File.php</strong> <span style="color: var(--text-muted);">-> التعامل مع مسارات وأسماء الملفات في قاعدة البيانات.</span></div>
+        </div>
+        <div style="color: #2563eb; font-weight: bold; margin-top: 5px;">📁 Rules/ <span style="color: var(--text-muted); font-weight: normal; margin-left: 10px;">// أجهزة كشف متقدمة (Custom Logic):</span></div>
+        <div style="margin-left: 20px;">
+            <div>📄 <strong>AntivirusScan.php</strong> <span style="color: var(--text-muted);">-> أداة الفحص ضد الفيروسات وقراءة الثغرات داخل الـ PDF.</span></div>
+        </div>
+    </div>
+
+    <div style="color: #d97706; font-weight: bold; margin-top: 15px;">📁 routes/ <span style="color: var(--text-muted); font-weight: normal; margin-left: 10px;">// شبكة النقل والتوجيه</span></div>
+    <div style="margin-left: 20px;">
+        <div>📄 <strong>api.php</strong> <span style="color: var(--text-muted);">-> يحتوي على جميع الروابط (/upload و /login) التي تتصل بها الواجهة.</span></div>
+    </div>
+
+    <div style="color: #059669; font-weight: bold; margin-top: 15px;">📁 enpi-frontend/ <span style="color: var(--text-muted); font-weight: normal; margin-left: 10px;">// المركز الرئيسي للواجهة الأمامية (React)</span></div>
+    <div style="margin-left: 20px;">
+        <div style="color: #10b981; font-weight: bold;">📁 src/</div>
+        <div style="margin-left: 20px;">
+            <div style="color: #4b5563;">📁 components/ <span style="color: var(--text-muted); margin-left: 10px;">// الشاشات المرئية للعميل:</span></div>
+            <div style="margin-left: 20px;">📄 <strong>LoginForm.jsx</strong> <span style="color: var(--text-muted);">-> واجهة الإدخال للمكتتب مع التحقق البشري Captcha.</span></div>
+            <div style="margin-left: 20px;">📄 <strong>DashboardLayout.jsx</strong> <span style="color: var(--text-muted);">-> لوحة التحكم الرئيسية وشريط رفع الملفات المباشر.</span></div>
+            
+            <div style="color: #4b5563; margin-top: 5px;">📁 admin/ <span style="color: var(--text-muted); margin-left: 10px;">// الشاشات المرئية للمدير:</span></div>
+            <div style="margin-left: 20px;">📄 <strong>UploadRulesManager.jsx</strong> <span style="color: var(--text-muted);">-> لوحة الإدارة لتفعيل وإلغاء القواعد الأمنية.</span></div>
+        </div>
+    </div>
+</div>
+            </div>
+        </div>
+    `;
+        }
+
+        function renderFile(fileId) {
+            const file = projectData.files.find(f => f.id === fileId);
+            if (!file) return;
+
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(`nav-${fileId}`).classList.add('active');
+            breadcrumb.innerHTML = `توثيق ENPI / <span>${file.name}</span>`;
+            window.scrollTo(0, 0);
+
+            let securityHtml = '';
+            if (file.security && file.security.length > 0) {
+                securityHtml = `
+        <div class="card">
+            <h2 style="color: var(--danger-color); display: flex; align-items: center; gap: 10px;">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                التحليل الأمني (Security Audit)
+            </h2>
+            <table>
+                <tr>
+                    <th>تكتيك الحماية</th>
+                    <th>الأسطر</th>
+                    <th>الغرض من الاستخدام</th>
+                    <th>مستوى التأثير (المنع)</th>
+                </tr>
+                ${file.security.map(sec => `
+                <tr>
+                    <td><span class="badge badge-danger">${sec.feature}</span></td>
+                    <td dir="ltr" style="font-family: monospace; font-size: 0.85rem;">${sec.line}</td>
+                    <td>${sec.purpose}</td>
+                    <td>${sec.impact}</td>
+                </tr>
+                `).join('')}
+            </table>
+        </div>`;
+            }
+
+            let relationsHtml = `
+    <div class="card" style="display: flex; gap: 30px;">
+        <div style="flex: 1;">
+            <h3 style="color: var(--primary-color);">يعتمد على (Dependencies)</h3>
+            <ul style="margin-top: 10px; list-style-type: square;">
+                ${file.relations.dependsOn.map(d => `<li><code>${d}</code></li>`).join('')}
+            </ul>
+        </div>
+        <div style="flex: 1; border-right: 1px solid var(--border-light); padding-right: 30px;">
+            <h3 style="color: var(--primary-color);">يُستخدم بواسطة (Usages)</h3>
+            <ul style="margin-top: 10px; list-style-type: square;">
+                ${file.relations.usedBy.map(d => `<li><code>${d}</code></li>`).join('')}
+            </ul>
+        </div>
+    </div>
+    `;
+
+            let codeHtml = `
+    <div class="card">
+        <h2 style="margin-bottom: 25px;">تحليل الشفرة البرمجية (Line-by-Line)</h2>
+        ${file.codeLines.map((cl, i) => `
+            <div class="code-block-container">
+                <div class="code-header">
+                    <span>كتلة المنطق #${i + 1}</span>
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ</button>
+                </div>
+                <div class="code-row">
+                    <div class="code-line"><pre><code class="language-php">${escapeHtml(cl.code)}</code></pre></div>
+                    <div class="exp-line"><strong>تحليل: </strong> ${cl.exp}</div>
+                </div>
+            </div>
+        `).join('')}
+    </div>`;
+
+            mainContainer.innerHTML = `
+        <div class="card">
+            <div class="card-header" style="border-bottom: none; padding-bottom: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h1 style="margin-bottom: 5px; font-family: monospace;">${file.name}</h1>
+                        <p style="margin-bottom: 20px;"><code style="background: var(--bg-sidebar); border: 1px solid var(--border-light); color: var(--text-muted); padding: 4px 8px; border-radius: 6px; font-size: 0.85rem;">${file.path}</code></p>
+                    </div>
+                    <span class="badge badge-primary" style="font-size: 0.85rem; padding: 6px 12px;">${file.type}</span>
+                </div>
+                <p style="font-size: 1.05rem; font-weight: 500; color: var(--text-main); margin-top: 10px;">${file.purpose}</p>
+            </div>
+        </div>
+        ${securityHtml}
+        ${relationsHtml}
+        ${codeHtml}
+    `;
+
+            document.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        }
+
+        function initSidebar() {
+            let html = `<div class="nav-item active" id="nav-home" onclick="renderHome()">🏠 نظرة عامة</div>`;
+            html += `<div class="nav-item" id="nav-guide" onclick="renderGuide()">🎓 دليل بدء التشغيل محلياً</div>`;
+            html += `<div class="nav-item" id="nav-deploy" onclick="renderDeployGuide()">🚀 استخراج ورفع المشروع </div>`;
+            html += `<div class="nav-item" id="nav-tree" onclick="renderProjectTree()">🌳 شجرة المشروع (Project Tree) </div>`;
+            html += `<div class="folder-toggle" onclick="toggleFolder('backend-files')">📂 ملفات نواة النظام <span>▼</span></div>`;
+            html += `<div id="backend-files" class="tree-children open">`;
+            projectData.files.forEach(f => {
+                html += `<div class="nav-item" id="nav-${f.id}" style="padding-right: 35px;" onclick="renderFile('${f.id}')">📄 ${f.name}</div>`;
+            });
+            html += `</div>`;
+            navItems.innerHTML = html;
+        }
+
+        function toggleFolder(id) {
+            document.getElementById(id).classList.toggle('open');
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function copyCode(btn) {
+            const codeBlock = btn.parentElement.nextElementSibling.querySelector('code');
+            navigator.clipboard.writeText(codeBlock.innerText);
+            btn.innerText = "✓ نُسخ";
+            btn.style.background = "var(--primary-color)";
+            btn.style.color = "white";
+            setTimeout(() => { btn.innerText = "نسخ"; btn.style.background = "transparent"; btn.style.color = "var(--primary-color)"; }, 2000);
+        }
+
+        function updateProgress() {
+            const ca = document.getElementById('contentArea');
+            const winScroll = ca.scrollTop;
+            const height = ca.scrollHeight - ca.clientHeight;
+            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+            document.getElementById("progressBar").style.width = scrolled + "%";
+        }
+
+        // Search
+        searchInput.addEventListener('input', function (e) {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('.nav-item').forEach(el => {
+                if (el.innerText.toLowerCase().includes(term)) {
+                    el.style.display = "flex";
+                } else {
+                    el.style.display = "none";
+                }
+            });
+        });
+
+        // Init
+        initSidebar();
+        renderHome();
+
+    </script>
+</body>
+
+</html>
